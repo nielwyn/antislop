@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AntiSlop — Settings</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 14px; color: #1f2937; background: #f9fafb; padding: 32px; }
+    .page { max-width: 540px; margin: 0 auto; }
+    h1 { font-size: 20px; font-weight: 700; margin-bottom: 24px; display: flex; align-items: center; gap: 8px; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 20px; margin-bottom: 16px; }
+    .card h2 { font-size: 13px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 14px; }
+    .field { margin-bottom: 14px; }
+    .field:last-child { margin-bottom: 0; }
+    label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+    input[type="text"], input[type="url"], input[type="number"] {
+      width: 100%; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px;
+      font-size: 13px; font-family: monospace; outline: none;
+    }
+    input[type="text"]:focus, input[type="url"]:focus { border-color: #3b82f6; }
+    .hint { font-size: 11px; color: #9ca3af; margin-top: 3px; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #f3f4f6; }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle { display: flex; align-items: center; cursor: pointer; }
+    .toggle input { display: none; }
+    .toggle__track { width: 36px; height: 20px; background: #d1d5db; border-radius: 10px; position: relative; transition: background 0.2s; }
+    .toggle input:checked + .toggle__track { background: #3b82f6; }
+    .toggle__thumb { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; background: #fff; border-radius: 50%; transition: transform 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+    .toggle input:checked + .toggle__track .toggle__thumb { transform: translateX(16px); }
+    .whitelist-input-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .whitelist-input-row input { flex: 1; }
+    .whitelist-input-row select { padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; }
+    .btn { padding: 8px 16px; background: #3b82f6; color: #fff; border: none; border-radius: 6px; font-size: 13px; cursor: pointer; }
+    .btn:hover { background: #2563eb; }
+    .btn-sm { padding: 3px 10px; font-size: 12px; background: #ef4444; }
+    .btn-sm:hover { background: #dc2626; }
+    .whitelist-list { display: flex; flex-direction: column; gap: 6px; }
+    .whitelist-item { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; background: #f3f4f6; border-radius: 4px; font-size: 12px; }
+    .save-row { margin-top: 20px; display: flex; align-items: center; gap: 12px; }
+    .save-status { font-size: 12px; color: #10b981; display: none; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1>🤖 AntiSlop Settings</h1>
+
+    <div class="card">
+      <h2>Server</h2>
+      <div class="field">
+        <label for="serverUrl">Server URL</label>
+        <input type="url" id="serverUrl" placeholder="http://localhost:7749" />
+        <p class="hint">Run <code>antislop-server --token=hf_xxx</code> locally. Free HF token from huggingface.co/settings/tokens</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Detection</h2>
+      <div class="field">
+        <label for="threshold">Confidence threshold: <strong id="thresholdLabel">75%</strong></label>
+        <input type="range" id="threshold" min="0.55" max="0.95" step="0.05" style="width:100%;accent-color:#3b82f6" />
+        <p class="hint">Higher = fewer false positives. Lower = catches more AI content.</p>
+      </div>
+      <div class="field">
+        <label>Action when AI detected</label>
+        <div style="display:flex;gap:20px;margin-top:4px">
+          <label><input type="radio" name="action" value="hide" /> Hide post</label>
+          <label><input type="radio" name="action" value="flag" /> Flag only (amber border)</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Sites</h2>
+      <div class="toggle-row">
+        <span>Twitter / X</span>
+        <label class="toggle"><input type="checkbox" id="siteTwitter" /><span class="toggle__track"><span class="toggle__thumb"></span></span></label>
+      </div>
+      <div class="toggle-row">
+        <span>LinkedIn</span>
+        <label class="toggle"><input type="checkbox" id="siteLinkedin" /><span class="toggle__track"><span class="toggle__thumb"></span></span></label>
+      </div>
+      <div class="toggle-row">
+        <span>Facebook</span>
+        <label class="toggle"><input type="checkbox" id="siteFacebook" /><span class="toggle__track"><span class="toggle__thumb"></span></span></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Whitelist</h2>
+      <div class="whitelist-input-row">
+        <select id="whitelistPlatform">
+          <option value="twitter">Twitter</option>
+          <option value="linkedin">LinkedIn</option>
+          <option value="facebook">Facebook</option>
+        </select>
+        <input type="text" id="whitelistHandle" placeholder="@handle or name" />
+        <button class="btn" id="whitelistAdd">Add</button>
+      </div>
+      <div class="whitelist-list" id="whitelistList"></div>
+    </div>
+
+    <div class="save-row">
+      <button class="btn" id="saveBtn">Save settings</button>
+      <span class="save-status" id="saveStatus">Saved!</span>
+    </div>
+  </div>
+  <script type="module" src="src/options/options.ts"></script>
+</body>
+</html>

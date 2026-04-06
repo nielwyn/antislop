@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AntiSlop</title>
+  <link rel="stylesheet" href="src/popup/popup.css" />
+</head>
+<body>
+  <div class="popup">
+    <header class="popup__header">
+      <span class="popup__logo">🤖</span>
+      <span class="popup__title">AntiSlop</span>
+    </header>
+
+    <section class="popup__site">
+      <span class="popup__site-name" id="siteName">—</span>
+      <label class="toggle" title="Enable/disable on this site">
+        <input type="checkbox" id="siteEnabled" />
+        <span class="toggle__track">
+          <span class="toggle__thumb"></span>
+        </span>
+      </label>
+    </section>
+
+    <section class="popup__stats">
+      <span class="popup__count" id="filteredCount">0</span>
+      <span class="popup__count-label">filtered this session</span>
+    </section>
+
+    <section class="popup__row">
+      <label class="popup__label" for="threshold">Threshold</label>
+      <div class="popup__slider-row">
+        <span class="popup__slider-min">65%</span>
+        <input type="range" id="threshold" min="0.65" max="0.90" step="0.05" />
+        <span class="popup__slider-max">90%</span>
+        <span class="popup__threshold-val" id="thresholdVal">75%</span>
+      </div>
+    </section>
+
+    <section class="popup__row">
+      <label class="popup__label">Action</label>
+      <div class="popup__radio-group">
+        <label><input type="radio" name="action" value="hide" /> Hide</label>
+        <label><input type="radio" name="action" value="flag" /> Flag only</label>
+      </div>
+    </section>
+
+    <section class="popup__server-status">
+      <span class="popup__server-dot" id="serverDot"></span>
+      <span class="popup__server-label" id="serverLabel">Checking server…</span>
+    </section>
+
+    <footer class="popup__footer">
+      <a id="openOptions" href="#">Advanced settings</a>
+    </footer>
+  </div>
+  <script type="module" src="src/popup/popup.ts"></script>
+</body>
+</html>
